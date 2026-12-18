@@ -141,7 +141,7 @@
     vy: Math.random() * 0.6 + 0.25,
     vx: (Math.random() - 0.5) * 0.3,
     life: Math.random() * Math.PI * 2,
-    hue: Math.random() < 0.7 ? '220,120,60' : '252,233,208',
+    hue: Math.random() < 0.6 ? '233,215,174' : '255,190,140',
   });
   resize();
   window.addEventListener('resize', resize);
