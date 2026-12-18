@@ -2,7 +2,7 @@
 # « repo » est rempli automatiquement par GitHub Actions au moment de la publication.
 backend:
   name: github
-  repo: OWNER/pelinal-site
+  repo: TarikAguenchich/pelinal-site
   branch: main
   commit_messages:
     create: "Article : création de « {{slug}} »"

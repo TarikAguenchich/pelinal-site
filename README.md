@@ -5,7 +5,7 @@ Site officiel du serveur roleplay Oblivion **Pélinal RP**.
 - **Site** : pages générées à partir des articles, hébergées gratuitement sur **Netlify**.
 - **Articles** : stockés dans ce dépôt (`content/articles/`, images dans `static/uploads/`).
 - **Admin** : `/admin` (Decap CMS), connexion avec GitHub.
-- **Publication** : à chaque modification (code ou article), **GitHub Actions** reconstruit le site et l'envoie sur Netlify (1 à 2 minutes).
+- **Publication** : à chaque modification (code ou article), **Netlify** reconstruit et publie le site (1 à 2 minutes) ; **GitHub Actions** vérifie que tout se génère bien.
 
 ## Écrire un article
 
@@ -15,27 +15,16 @@ Site officiel du serveur roleplay Oblivion **Pélinal RP**.
 
 Pour modifier ou supprimer un article, ouvrez-le depuis la liste dans `/admin`.
 
-## Mise en ligne (à faire une seule fois)
+## Mise en ligne
 
-### 1. Créer le site sur Netlify
-1. Créez un compte gratuit sur [netlify.com](https://www.netlify.com).
-2. **Add new site → Deploy manually**, puis glissez n'importe quel dossier (il sera remplacé par la vraie version).
-3. Dans **Site configuration → General**, copiez le **Site ID** (vous pouvez aussi renommer le site, par ex. `pelinal-rp`).
-4. Dans votre profil Netlify, **User settings → Applications → Personal access tokens → New access token**, puis copiez le jeton.
+Netlify est relié directement à ce dépôt : à chaque push sur `main` (y compris un article publié depuis `/admin`), Netlify lance `npm run build` et met en ligne le dossier `dist/` (réglages dans `netlify.toml`). GitHub Actions vérifie en parallèle que le site se génère sans erreur.
 
-### 2. Donner ces deux valeurs à GitHub
-Dans le dépôt GitHub, **Settings → Secrets and variables → Actions → New repository secret** :
-- `NETLIFY_SITE_ID` = le Site ID
-- `NETLIFY_AUTH_TOKEN` = le jeton
-
-Puis **Actions → Publier le site → Run workflow**. Le site est en ligne.
-
-### 3. Activer la connexion à l'admin
+### Activer la connexion à l'admin (une seule fois)
 1. Sur GitHub : **Settings (de votre profil) → Developer settings → OAuth Apps → New OAuth App**
-   - Homepage URL : `https://VOTRE-SITE.netlify.app`
+   - Homepage URL : l'adresse du site Netlify
    - Authorization callback URL : `https://api.netlify.com/auth/done`
    - Créez l'app, puis générez un **Client secret**.
-2. Sur Netlify : **Site configuration → Access & security → OAuth → Install provider → GitHub**, puis collez le Client ID et le Client secret.
+2. Sur Netlify : **Project configuration → Access & security → OAuth → Install provider → GitHub**, puis collez le Client ID et le Client secret.
 
 Seules les personnes qui ont accès en écriture au dépôt GitHub peuvent publier. Pour ajouter un rédacteur, invitez-le comme collaborateur du dépôt.
 

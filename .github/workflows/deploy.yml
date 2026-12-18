@@ -1,18 +1,15 @@
-# Construit le site et le publie sur Netlify à chaque modification
-# (y compris quand un article est publié depuis /admin).
-name: Publier le site
+# Vérifie que le site se génère sans erreur à chaque modification.
+# La mise en ligne elle-même est faite par Netlify, relié directement au dépôt.
+name: Vérifier le site
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
-concurrency:
-  group: deploy
-  cancel-in-progress: true
-
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +23,3 @@ jobs:
 
       - name: Générer le site
         run: npm run build
-
-      - name: Publier sur Netlify
-        run: npx --yes netlify-cli deploy --prod --dir=dist --no-build --site="$NETLIFY_SITE_ID" --message "Publication ${GITHUB_SHA::7}"
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
