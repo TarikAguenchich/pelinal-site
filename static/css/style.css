@@ -154,14 +154,16 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
   position: relative; isolation: isolate; z-index: 0;
   padding: 6px clamp(10px, 1.6vw, 28px) clamp(10px, 1.6vw, 28px);
 }
-.hero-map {
-  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover;
-  opacity: .25; mix-blend-mode: multiply; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 62%, transparent), linear-gradient(to right, rgb(0 0 0 / .25), black 65%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(to bottom, transparent, black 12%, black 62%, transparent), linear-gradient(to right, rgb(0 0 0 / .25), black 65%);
-          mask-composite: intersect;
+/* Carte de Cyrodiil en fond de toutes les pages (tuile en miroir, sans raccord) */
+body { isolation: isolate; }
+.page-map {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/img/da-map-tile.svg') repeat-y;
+  background-size: max(1500px, 128vw) auto;
+  background-position: 88% -6vw;
+  opacity: .26; mix-blend-mode: multiply;
 }
+.emblem .worn { filter: url(#ink); }
 /* Cadre à volutes du launcher, étiré sur toute la largeur et la hauteur de l'écran */
 .hero-stage {
   position: relative; display: grid; align-items: center;
