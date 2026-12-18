@@ -56,3 +56,5 @@ body.intro-on{overflow:hidden}
 #journey .verse .row{pointer-events:auto}
 #skip-intro{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;background:rgba(26,15,8,.72);color:var(--bone);font:18px var(--body);cursor:pointer}
 #skip-intro:hover{background:var(--red)}
+/* Le nom « Pélinal » dans la police du site */
+#journey .verse h1{font-family:'Pieces of Eight',var(--title);font-size:clamp(72px,11vw,170px);line-height:.95}
