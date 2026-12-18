@@ -1,55 +1,60 @@
-// Intro animée : défilement de la caméra sur la carte, vers par vers
-
+// Intro animée plein écran : la caméra voyage seule sur la carte, vers par vers,
+// puis l'intro s'efface et laisse place au site. Pas de défilement pendant l'intro.
 {
-  const root = document.documentElement, journey = document.getElementById('journey'), stage = journey.querySelector('.stage');
-  const verses = [...journey.querySelectorAll('.verse')], play = document.getElementById('play'), hint = document.getElementById('hint'), dots = journey.querySelector('.dots');
-  const names = ['Départ', 'Le large', 'Le serpent', 'Les ruines', 'La cité', 'Le château', 'Le blason', 'La carte'], last = STOPS.length - 1;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), HOLD = 0.34;   // share of each leg spent standing still
-  let t = 0, playing = false, position = 0, previous = 0, visible = true, opening = null, seconds = 0;
+  const root = document.documentElement, body = document.body, journey = document.getElementById('journey');
+  if (journey) {
+    const stage = journey.querySelector('.stage'), verses = [...journey.querySelectorAll('.verse')], hint = document.getElementById('hint');
+    const last = STOPS.length - 1, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LEG = calm ? 3.2 : 4.6, HOLD = 0.34, END = 2.8;   // secondes par étape, part d'arrêt, pause finale
+    let opening = null, started = 0, elapsed = 0, seconds = 0, previous = 0, t = 0, finished = false;
 
-  dots.innerHTML = names.map((name) => `<button type="button" aria-label="${name}"><svg aria-hidden="true" viewBox="0 0 13 18"><path d="M6.500 1L12 9l-5.500 8L1 9z"/></svg></button>`).join('');
-  const range = () => journey.offsetHeight - stage.offsetHeight;
-  const fromScroll = () => {
-    const leg = clamp((scrollY - journey.offsetTop) / range()) * last, i = Math.min(last - 1, Math.floor(leg));
-    return i + clamp((leg - i - HOLD / 2) / (1 - HOLD));
-  };
-  const goTo = (i) => scrollTo({ top: journey.offsetTop + (range() * i) / last, behavior: calm.matches ? 'auto' : 'smooth' });
-  [...dots.children].forEach((button, i) => button.addEventListener('click', () => { stop(); goTo(i); }));
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      journey.classList.add('done');
+      body.classList.remove('intro-on');
+      scrollTo(0, 0);
+      try { sessionStorage.setItem('pelinal-intro', '1'); } catch (e) {}
+      setTimeout(() => journey.remove(), 1500);
+    };
+    // Une seule fois par visite : si on revient sur l'accueil pendant la même session, pas d'intro
+    let seen = false;
+    try { seen = sessionStorage.getItem('pelinal-intro') === '1'; } catch (e) {}
+    if (seen) { journey.remove(); }
+    else {
+      body.classList.add('intro-on');
+      document.getElementById('skip-intro').addEventListener('click', finish);
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
 
-  const label = (text, path) => { play.lastElementChild.textContent = text; play.querySelector('path').setAttribute('d', path); };
-  function stop() { playing = false; label('Lecture', 'M2 0l10 6L2 12z'); }
-  play.addEventListener('click', () => {
-    if (playing) return stop();
-    if (fromScroll() > last - 0.05) scrollTo(0, 0);
-    playing = true; position = fromScroll() > last - 0.05 ? 0 : scrollY; label('Pause', 'M1 0h4v12H1zM7 0h4v12H7z');
-  });
-  for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, (event) => { if (playing && !(type === 'keydown' && event.target === play)) stop(); }, { passive: true });
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-    const delta = Math.min(0.05, (now - previous) / 1000); previous = now;
-    if (playing) { position += (range() / last) * (delta / 6.2); scrollTo({ top: position, behavior: 'instant' }); if (position >= journey.offsetTop + range()) stop(); }
-    if (!visible) return;
-    const target = calm.matches ? Math.round(fromScroll()) : fromScroll();
-    t = calm.matches || !opening ? target : t + (target - t) * (1 - Math.exp(-delta * 6.5)); if (Math.abs(target - t) < 0.0004) t = target;
-    if (!calm.matches) seconds += delta;
-    const current = Math.round(t);
-    verses.forEach((verse, i) => {
-      const shown = clamp(1.65 - Math.abs(t - i) * 4.6); verse.style.opacity = shown; verse.style.visibility = shown > 0.02 ? 'visible' : 'hidden';
-      if (i && !calm.matches) verse.style.transform = `translateY(${(1 - shown) * 18}px)`;
-    });
-    [...dots.children].forEach((button, i) => (i === current ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current')));
-    opening?.render(t, seconds);
+      const timeline = (s) => {
+        const leg = Math.min(last, s / LEG), i = Math.min(last - 1, Math.floor(leg));
+        if (calm) return Math.min(last, Math.floor(leg));
+        return i + clamp((leg - i - HOLD / 2) / (1 - HOLD));
+      };
+      const frame = (now) => {
+        if (finished) return;
+        requestAnimationFrame(frame);
+        const delta = Math.min(0.05, (now - previous) / 1000 || 0); previous = now;
+        if (started) { elapsed = (now - started) / 1000; if (!calm) seconds += delta; }   // horloge réelle, même si l'écran rame
+        t = timeline(elapsed);
+        verses.forEach((verse, i) => {
+          const shown = clamp(1.65 - Math.abs(t - i) * 4.6); verse.style.opacity = shown; verse.style.visibility = shown > 0.02 ? 'visible' : 'hidden';
+          if (i && !calm) verse.style.transform = `translateY(${(1 - shown) * 18}px)`;
+        });
+        opening?.render(t, seconds);
+        if (elapsed > last * LEG + END) finish();
+      };
+      (async () => {
+        try {
+          const scene = new Opening(stage.querySelector('canvas'));
+          await scene.load('/intro/assets/', (share) => { hint.textContent = share < 1 ? `La carte se déroule : ${Math.round(share * 100)} %` : ''; });
+          opening = scene; opening.render(0, 0); root.classList.add('ready');
+          stage.querySelector('canvas').addEventListener('webglcontextlost', () => { opening = null; root.classList.add('flat'); });
+        } catch (error) { console.error(error); root.classList.add('flat'); }
+        hint.textContent = '';
+        setTimeout(() => { started = performance.now(); }, 1600);   // laisse le temps de lire le titre
+        requestAnimationFrame(frame);
+      })();
+    }
   }
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(stage);
-
-  (async () => {
-    try {
-      const scene = new Opening(stage.querySelector('canvas')), ready = hint.textContent;
-      await scene.load('/intro/assets/', (share) => { hint.textContent = share < 1 ? `La carte se déroule : ${Math.round(share * 100)} %` : ready; });
-      opening = scene; t = calm.matches ? Math.round(fromScroll()) : fromScroll(); opening.render(t, 0); root.classList.add('ready');
-      stage.querySelector('canvas').addEventListener('webglcontextlost', () => { opening = null; root.classList.add('flat'); });
-    } catch (error) { console.error(error); root.classList.add('flat'); hint.textContent = 'Fais défiler pour découvrir la carte'; }
-    requestAnimationFrame(frame);
-  })();
 }

@@ -15,8 +15,10 @@
 
 
 
-#journey{position:relative;height:1180vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--dark)}
+#journey{position:fixed;inset:0;z-index:200;height:100vh;height:100svh;background:var(--dark);transition:opacity 1.4s ease,visibility 1.4s}
+#journey.done{opacity:0;visibility:hidden}
+body.intro-on{overflow:hidden}
+.stage{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.1s}
 .ready .stage canvas{opacity:1}
 .flat .stage{background:linear-gradient(rgba(26,15,8,.25),rgba(26,15,8,.88)),url(/intro/assets/map-flat.webp) center/cover}
@@ -49,5 +51,8 @@
 .verse.open{inset:auto 0 5vh;width:auto;padding:0 20px}.verse.open small{margin-top:14px}
 .dots{right:0}.dots button{height:44px}}
 
-.has-intro .edges-wrap,.has-intro .page-map{top:1180vh}
 #journey .bar b{font-family:'Pieces of Eight',var(--title);font-size:26px}
+#journey .bar{justify-content:flex-end}
+#journey .verse .row{pointer-events:auto}
+#skip-intro{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;background:rgba(26,15,8,.72);color:var(--bone);font:18px var(--body);cursor:pointer}
+#skip-intro:hover{background:var(--red)}
