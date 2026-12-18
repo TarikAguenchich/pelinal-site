@@ -147,6 +147,60 @@
     inkTargets.filter((p) => !p.closest('.folio-sheet')).forEach((p) => io.observe(p));
   }
 
+  // Carte de Cyrodiil : on la parcourt en faisant défiler la page (scrollytelling)
+  const pageMap = document.querySelector('.page-map');
+  if (pageMap) {
+    const img = pageMap.querySelector('img');
+    const ratio = 720 / 1180;
+    // Étapes du voyage : [x, y] en fraction de la carte, et zoom
+    const stops = [
+      [0.3, 0.42, 1],
+      [0.56, 0.47, 1.2],
+      [0.6, 0.27, 1.1],
+      [0.9, 0.48, 1.15],
+      [0.7, 0.8, 1.2],
+      [0.84, 0.78, 1.05],
+    ];
+    const ease = (t) => t * t * (3 - 2 * t);
+    const hero = document.querySelector('.hero');
+    let cur = null;
+    let base = 0;
+    const size = () => {
+      base = Math.max(innerWidth * 1.7, (innerHeight * 1.7) / ratio);
+      img.style.width = `${base}px`;
+    };
+    const target = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const p = Math.min(1, Math.max(0, scrollY / max)) * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(p));
+      const t = ease(p - i);
+      const [x0, y0, z0] = stops[i];
+      const [x1, y1, z1] = stops[i + 1];
+      return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t];
+    };
+    const apply = ([fx, fy, z]) => {
+      const w = base * z;
+      const h = w * ratio;
+      const tx = Math.min(0, Math.max(innerWidth - w, innerWidth / 2 - fx * w));
+      const ty = Math.min(0, Math.max(innerHeight - h, innerHeight / 2 - fy * h));
+      img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${z})`;
+    };
+    const tick = () => {
+      const t = target();
+      if (!cur) cur = t;
+      else cur = cur.map((v, i) => v + (t[i] - v) * 0.08);
+      apply(cur);
+      if (hero) pageMap.classList.toggle('is-hero', scrollY < hero.offsetHeight * 0.55);
+      requestAnimationFrame(tick);
+    };
+    size();
+    addEventListener('resize', size);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply(stops[0]);
+      if (hero) pageMap.classList.add('is-hero');
+    } else tick();
+  }
+
   // Page Jouer : la ligne de quête se remplit au défilement et allume chaque étape
   const quest = document.querySelector('.quest');
   if (quest) {
