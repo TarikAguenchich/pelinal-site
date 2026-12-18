@@ -157,11 +157,12 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
 /* Carte de Cyrodiil en fond de toutes les pages (tuile en miroir, sans raccord) */
 body { isolation: isolate; }
 .page-map {
-  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  opacity: .13; mix-blend-mode: multiply; transition: opacity .8s ease;
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/img/da-map-tile.svg') repeat-y;
+  background-size: max(1500px, 128vw) auto;
+  background-position: 88% -6vw;
+  opacity: .26; mix-blend-mode: multiply;
 }
-.page-map.is-hero { opacity: .3; }
-.page-map img { position: absolute; left: 0; top: 0; max-width: none; height: auto; transform-origin: 0 0; will-change: transform; }
 .emblem .worn { filter: url(#ink); }
 /* Cadre à volutes du launcher, étiré sur toute la largeur et la hauteur de l'écran */
 .hero-stage {

@@ -147,28 +147,6 @@
     inkTargets.filter((p) => !p.closest('.folio-sheet')).forEach((p) => io.observe(p));
   }
 
-  // Carte de Cyrodiil : fond fixe, c'est le contenu qui défile par-dessus
-  const pageMap = document.querySelector('.page-map');
-  if (pageMap) {
-    const img = pageMap.querySelector('img');
-    const ratio = 720 / 1180;
-    const hero = document.querySelector('.hero');
-    const place = () => {
-      // la carte couvre tout l'écran, légèrement agrandie et centrée un peu à gauche
-      const w = Math.max(innerWidth, innerHeight / ratio) * 1.12;
-      const h = w * ratio;
-      const tx = Math.min(0, Math.max(innerWidth - w, innerWidth / 2 - 0.45 * w));
-      const ty = Math.min(0, Math.max(innerHeight - h, innerHeight / 2 - 0.5 * h));
-      img.style.width = `${w}px`;
-      img.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-    };
-    const fade = () => hero && pageMap.classList.toggle('is-hero', scrollY < hero.offsetHeight * 0.55);
-    place();
-    fade();
-    addEventListener('resize', place);
-    addEventListener('scroll', fade, { passive: true });
-  }
-
   // Page Jouer : la ligne de quête se remplit au défilement et allume chaque étape
   const quest = document.querySelector('.quest');
   if (quest) {
