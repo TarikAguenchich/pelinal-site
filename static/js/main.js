@@ -111,25 +111,37 @@
         .map((w) => `<span class="wd">${w}</span>`)
         .join(' ');
     });
+    const timers = new Map();
     const ink = (p, delay) => {
       const words = [...p.querySelectorAll('.wd')];
       if (reduced) return words.forEach((w) => w.classList.add('on'));
-      words.forEach((w, i) => setTimeout(() => w.classList.add('on'), delay + i * 55));
+      timers.set(p, words.map((w, i) => setTimeout(() => w.classList.add('on'), delay + i * 55)));
     };
+    const reset = (p) => {
+      (timers.get(p) || []).forEach(clearTimeout);
+      p.querySelectorAll('.wd').forEach((w) => w.classList.remove('on'));
+    };
+    // L'animation se rejoue à chaque fois que la zone revient à l'écran
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          io.unobserve(e.target);
-          if (e.target.classList.contains('folio-sheet')) {
-            e.target.classList.add('visible');
-            const d = parseFloat(getComputedStyle(e.target).getPropertyValue('--d')) || 0;
-            ink(e.target.querySelector('.ink-write'), d * 1000 + 700);
-          } else {
-            ink(e.target, 150);
+          const sheet = e.target.classList.contains('folio-sheet');
+          const p = sheet ? e.target.querySelector('.ink-write') : e.target;
+          if (e.isIntersecting && e.intersectionRatio >= 0.3) {
+            if (e.target.dataset.shown) return;
+            e.target.dataset.shown = '1';
+            if (sheet) {
+              e.target.classList.add('visible');
+              const d = parseFloat(getComputedStyle(e.target).getPropertyValue('--d')) || 0;
+              ink(p, d * 1000 + 700);
+            } else ink(p, 150);
+          } else if (!e.isIntersecting && e.target.dataset.shown && !reduced) {
+            delete e.target.dataset.shown;
+            if (sheet) e.target.classList.remove('visible');
+            reset(p);
           }
         }),
-      { threshold: 0.35 }
+      { threshold: [0, 0.3] }
     );
     sheets.forEach((s) => io.observe(s));
     inkTargets.filter((p) => !p.closest('.folio-sheet')).forEach((p) => io.observe(p));
