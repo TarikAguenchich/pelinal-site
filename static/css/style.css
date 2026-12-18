@@ -148,9 +148,7 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
 /* ------------------------------------------------------------ Héros (écran du launcher) */
 .hero {
   position: relative; isolation: isolate;
-  display: grid; place-items: center;
-  min-height: calc(100vh - 80px);
-  padding: 10px clamp(16px, 4vw, 56px) 40px;
+  padding: 6px clamp(10px, 1.6vw, 28px) clamp(10px, 1.6vw, 28px);
 }
 .hero-map {
   position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover;
@@ -158,33 +156,46 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
   -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / .25), black 65%);
           mask-image: linear-gradient(to right, rgb(0 0 0 / .25), black 65%);
 }
+/* Cadre à volutes du launcher, étiré sur toute la largeur et la hauteur de l'écran */
 .hero-stage {
-  container-type: inline-size; isolation: isolate;
-  display: grid; width: min(100%, 1280px, 158vh); align-items: center;
+  position: relative; display: grid; align-items: center;
+  min-height: calc(100vh - 92px); min-height: calc(100svh - 92px);
 }
-.hero-stage > * { grid-area: 1 / 1; }
-.hero-frame { width: 100%; height: auto; opacity: .85; mix-blend-mode: multiply; }
+.hero-frame { position: absolute; inset: 0; pointer-events: none; opacity: .85; mix-blend-mode: multiply; }
+.fl { position: absolute; display: block; }
+.fl-t, .fl-b { left: 88px; right: 88px; height: 5.5px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.fl-t { top: 23px; }
+.fl-b { bottom: 23px; border-top-width: 1px; border-bottom-width: 2px; }
+.fl-l, .fl-r { top: 88px; bottom: 88px; width: 5.5px; border-left: 2px solid var(--ink); border-right: 1px solid var(--ink); }
+.fl-l { left: 23px; }
+.fl-r { right: 23px; border-left-width: 1px; border-right-width: 2px; }
+.fc { position: absolute; width: 90px; height: 90px; }
+.fc-tl { top: 0; left: 0; }
+.fc-tr { top: 0; right: 0; transform: scaleX(-1); }
+.fc-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.fc-br { bottom: 0; right: 0; transform: scale(-1); }
 .hero-grid {
-  display: grid; grid-template-columns: 44cqw 30cqw; justify-content: space-between; align-items: center;
-  padding: 0 8cqw 0 7cqw;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center;
+  gap: clamp(30px, 4vw, 90px);
+  padding: clamp(70px, 8vh, 120px) clamp(60px, 8vw, 200px);
 }
-.hero-content { display: flex; flex-direction: column; align-items: flex-start; }
-.hero-content .eyebrow { font-size: max(15px, 1.5cqw); }
-.hero h1 { font-family: var(--font-brand); font-size: 10cqw; line-height: .95; color: var(--ink); }
-.hero .rule { width: 100%; margin: 2cqw 0; }
-.hero-sub { margin: 0 0 3cqw; font-size: max(18px, 1.9cqw); line-height: 1.4; text-wrap: balance; }
+.hero-content { display: flex; flex-direction: column; align-items: flex-start; max-width: 860px; }
+.hero-content .eyebrow { font-size: clamp(15px, 1.1vw, 22px); }
+.hero h1 { font-family: var(--font-brand); font-size: clamp(70px, min(10vw, 17vh), 220px); line-height: .95; color: var(--ink); }
+.hero .rule { width: min(100%, 640px); margin: clamp(14px, 2vh, 30px) 0; }
+.hero-sub { margin: 0 0 clamp(22px, 3.5vh, 44px); max-width: 640px; font-size: clamp(19px, 1.35vw, 28px); line-height: 1.45; text-wrap: balance; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px 18px; }
-.hero .btn-lg { font-size: max(17px, 1.65cqw); }
-.hero .emblem { width: 25cqw; justify-self: center; }
+.hero .btn-lg { font-size: clamp(17px, 1.2vw, 24px); }
+.hero .emblem { width: clamp(200px, min(26vw, 46vh), 560px); justify-self: center; }
 
 /* ------------------------------------------------------------ Prologue et feuillets */
 .display { font-size: clamp(38px, 5vw, 60px); }
-.tome { padding: 90px 24px 110px; }
+.tome { padding: 70px 24px 80px; }
 .tome-head { max-width: 820px; margin: 0 auto 70px; text-align: center; }
 .tome-head .rule { margin: 20px auto 26px; }
 .tome-head .lead { margin: 0; font-family: var(--font-title); font-size: 23px; line-height: 1.65; text-wrap: pretty; }
 
-.folios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; max-width: 1160px; margin: 0 auto; perspective: 1800px; }
+.folios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; max-width: 1400px; margin: 0 auto; perspective: 1800px; }
 .folio-sheet {
   position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
   padding: 46px 34px 40px;
@@ -217,7 +228,7 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
 .ink-write .wd.on { opacity: 1; filter: none; color: inherit; }
 
 /* ------------------------------------------------------------ Actualités */
-.news-section { max-width: 1160px; margin: 0 auto; padding: 40px 24px 100px; }
+.news-section { max-width: 1400px; margin: 0 auto; padding: 30px 24px 80px; }
 .section-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap;
   padding-bottom: 14px; margin-bottom: 36px;
@@ -267,7 +278,7 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
 .launcher-band {
   position: relative;
   display: grid; grid-template-columns: 170px 1fr; gap: 50px; align-items: center;
-  max-width: 1000px; margin: 0 auto 100px; padding: 50px 60px;
+  max-width: 1200px; margin: 0 auto 80px; padding: 50px 60px;
   border: 2px solid rgba(58, 35, 19, .7); outline: 1px solid rgba(58, 35, 19, .45); outline-offset: -8px;
   background: rgba(245, 243, 236, .14);
 }
@@ -383,10 +394,13 @@ body.loaded .loader { opacity: 0; visibility: hidden; }
   body.nav-open .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   body.nav-open .burger span:nth-child(2) { opacity: 0; }
   body.nav-open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-  .hero { min-height: 0; padding: 20px 20px 40px; }
-  .hero-frame { display: none; }
-  .hero-stage { border: 6px double var(--ink); padding: 50px 22px; }
-  .hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 36px; padding: 0; text-align: center; }
+  .hero { padding: 6px 10px 14px; }
+  .hero-stage { min-height: 0; }
+  .fc { width: 64px; height: 64px; }
+  .fl-t, .fl-b { left: 62px; right: 62px; }
+  .fl-l, .fl-r { top: 62px; bottom: 62px; }
+  .fl-t { top: 16px; } .fl-b { bottom: 16px; } .fl-l { left: 16px; } .fl-r { right: 16px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 30px; padding: 70px 34px 64px; text-align: center; }
   .hero-content { align-items: center; }
   .hero .emblem { order: -1; width: 9.5rem; }
   .hero h1 { font-size: 64px; }
