@@ -835,3 +835,154 @@ section { position: relative; }
 }
 .pagination[hidden] { display: none; }
 .card[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- Page Jouer : chemin de quête */
+.quest {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 3rem;
+  display: grid;
+  gap: 0;
+}
+.quest-step + .quest-step { margin-top: -3rem; }
+.quest-end { margin-top: 2.5rem; }
+.quest-line {
+  position: absolute;
+  top: 5rem;
+  bottom: 6.5rem;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, rgba(220, 190, 147, 0.18) 6%, rgba(220, 190, 147, 0.18) 94%, transparent);
+}
+.quest-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--progress, 0%);
+  background: linear-gradient(180deg, transparent, var(--sand) 8%, var(--crimson-light));
+  box-shadow: 0 0 12px rgba(178, 70, 62, 0.8), 0 0 2px var(--cream);
+  transition: height 0.15s linear;
+}
+.quest-progress::after {
+  /* étincelle en tête de la ligne */
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--cream);
+  box-shadow: 0 0 14px 4px rgba(252, 233, 208, 0.7), 0 0 30px 8px rgba(178, 70, 62, 0.6);
+}
+
+.quest-step { position: relative; display: grid; grid-template-columns: 1fr 110px 1fr; align-items: center; }
+.quest-node { grid-column: 2; grid-row: 1; justify-self: center; position: relative; width: 74px; height: 74px; display: grid; place-items: center; z-index: 1; }
+.quest-node::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  transform: rotate(45deg);
+  background: linear-gradient(145deg, #2a2725, #121110);
+  border: 1px solid rgba(220, 190, 147, 0.35);
+  box-shadow: 0 0 0 5px var(--night-2), 0 0 0 6px rgba(220, 190, 147, 0.15);
+  transition: background 0.6s, border-color 0.6s, box-shadow 0.6s;
+}
+.quest-node::after {
+  /* onde lumineuse quand l'étape est atteinte */
+  content: '';
+  position: absolute;
+  inset: 12px;
+  transform: rotate(45deg);
+  border: 1px solid var(--sand);
+  opacity: 0;
+}
+.quest-node span {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--muted);
+  transition: color 0.6s, text-shadow 0.6s;
+}
+.quest-step.lit .quest-node::before {
+  background: radial-gradient(circle at 35% 30%, #c24b41, var(--crimson) 50%, #4e1b17);
+  border-color: var(--sand);
+  box-shadow: 0 0 0 5px var(--night-2), 0 0 0 6px rgba(220, 190, 147, 0.7), 0 0 34px rgba(178, 70, 62, 0.85);
+}
+.quest-step.lit .quest-node::after { animation: ripple 2.4s ease-out infinite; }
+.quest-step.lit .quest-node span { color: var(--cream); text-shadow: 0 0 10px rgba(252, 233, 208, 0.6); }
+@keyframes ripple {
+  0% { opacity: 0.8; transform: rotate(45deg) scale(1); }
+  100% { opacity: 0; transform: rotate(45deg) scale(1.9); }
+}
+
+.quest-card { grid-row: 1; min-height: 0; padding: 2.3rem 2.3rem 2.2rem; }
+.is-left .quest-card { grid-column: 1; }
+.is-right .quest-card { grid-column: 3; }
+.quest-card .glass-num { font-size: 5.5rem; }
+.quest-chapter {
+  font-family: var(--display);
+  font-size: 0.7rem !important;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sand) !important;
+  margin: 0 0 0.8rem !important;
+}
+.quest-card h3 { font-size: 1.45rem; margin-bottom: 0.9rem; }
+.quest-card p em { color: var(--parchment); }
+
+/* entrée latérale des cartes */
+.quest-step .quest-card { opacity: 0; translate: var(--from, -40px) 0; transition: transform 0.25s ease-out, box-shadow 0.5s, opacity 0.9s ease, translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.is-right .quest-card { --from: 40px; }
+.quest-step.lit .quest-card { opacity: 1; translate: 0 0; }
+.no-js .quest-step .quest-card { opacity: 1; translate: 0 0; }
+
+.quest-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cream);
+}
+.quest-action img, .quest-action-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.quest-action-ico {
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  background: linear-gradient(135deg, #b3110f, #8b0000 55%, #4a0000);
+  box-shadow: inset 0 0 0 1px rgba(252, 233, 208, 0.2);
+}
+.quest-action span:last-child { border-bottom: 1px solid rgba(220, 190, 147, 0.35); padding-bottom: 2px; transition: border-color 0.3s; }
+.quest-action:hover { color: #fff; }
+.quest-action:hover img, .quest-action:hover .quest-action-ico { transform: translateY(-2px) scale(1.06); box-shadow: 0 0 0 2px rgba(220, 190, 147, 0.6), 0 8px 22px -6px rgba(160, 10, 10, 0.7); }
+.quest-action:hover span:last-child { border-color: var(--cream); }
+
+.quest-end { justify-self: center; position: relative; z-index: 1; padding: 10px; background: var(--night-2); }
+.quest-end img { width: 54px; filter: drop-shadow(0 0 18px rgba(178, 70, 62, 0.7)); }
+
+@media (max-width: 860px) {
+  .quest { gap: 2.2rem; padding-top: 3rem; }
+  .quest-step + .quest-step { margin-top: 0; }
+  .quest-end { margin-top: 0; }
+  .quest-line { left: 2.6rem; top: 3rem; }
+  .quest-step { grid-template-columns: 64px 1fr; }
+  .quest-node { grid-column: 1; width: 60px; height: 60px; }
+  .is-left .quest-card, .is-right .quest-card { grid-column: 2; --from: 30px; }
+  .quest-card { padding: 1.8rem 1.6rem; }
+  .quest-card .glass-num { font-size: 3.2rem; opacity: 0.6; }
+  .quest-end { justify-self: start; margin-left: calc(2.6rem - 37px); }
+}

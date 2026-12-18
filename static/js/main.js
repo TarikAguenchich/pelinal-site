@@ -99,6 +99,27 @@
     render();
   }
 
+  // Page Jouer : la ligne de quête se remplit au défilement et allume chaque étape
+  const quest = document.querySelector('.quest');
+  if (quest) {
+    const line = quest.querySelector('.quest-line');
+    const steps = [...quest.querySelectorAll('.quest-step')];
+    const update = () => {
+      const r = line.getBoundingClientRect();
+      const target = window.innerHeight * 0.75;
+      const pct = Math.max(0, Math.min(1, (target - r.top) / r.height));
+      line.style.setProperty('--progress', `${pct * 100}%`);
+      const head = r.top + pct * r.height;
+      steps.forEach((st) => {
+        const node = st.querySelector('.quest-node').getBoundingClientRect();
+        if (head >= node.top + node.height / 2 - 4) st.classList.add('lit');
+      });
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  }
+
   // Braises qui s'élèvent dans le hero
   const canvas = document.querySelector('.embers');
   if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
