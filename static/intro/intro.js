@@ -24,6 +24,8 @@
     else {
       body.classList.add('intro-on');
       document.getElementById('skip-intro').addEventListener('click', finish);
+      // Filet de sécurité : quoi qu'il arrive, le site redevient accessible à la fin prévue de l'intro
+      setTimeout(finish, (last * LEG + END + 12) * 1000);
       addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(); });
 
       const timeline = (s) => {
