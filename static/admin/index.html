@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Administration · Pélinal RP</title>
+  <link rel="icon" href="/img/favicon.png">
+</head>
+<body>
+  <!-- Decap CMS : interface d'écriture des articles (connexion avec GitHub) -->
+  <script src="https://unpkg.com/decap-cms@^3.3.3/dist/decap-cms.js"></script>
+  <script>
+    // L'aperçu dans l'éditeur utilise les styles du site
+    CMS.registerPreviewStyle('/css/style.css');
+    CMS.registerPreviewStyle('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+    CMS.registerPreviewTemplate('articles', ({ entry, widgetFor, getAsset }) => {
+      const data = entry.get('data');
+      const thumb = data.get('thumbnail');
+      const h = window.h || CMS.h;
+      return h('article', { className: 'article', style: { background: '#141413', minHeight: '100vh' } },
+        h('header', { className: 'article-hero', style: { minHeight: '40vh' } },
+          thumb ? h('div', { className: 'article-hero-bg' }, h('img', { src: getAsset(thumb).toString() })) : null,
+          h('div', { className: 'article-hero-content', style: { paddingTop: '4rem' } },
+            h('div', { className: 'card-meta' }, h('span', { className: 'tag' }, data.get('category') || 'Annonce')),
+            h('h1', {}, data.get('title') || 'Titre de l\u2019article'),
+            data.get('excerpt') ? h('p', { className: 'article-lead' }, data.get('excerpt')) : null)),
+        h('div', { className: 'article-body prose' }, widgetFor('body')));
+    });
+  </script>
+</body>
+</html>

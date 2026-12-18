@@ -1,0 +1,46 @@
+# Configuration de l'administration (Decap CMS)
+# « repo » est rempli automatiquement par GitHub Actions au moment de la publication.
+backend:
+  name: github
+  repo: OWNER/pelinal-site
+  branch: main
+  commit_messages:
+    create: "Article : création de « {{slug}} »"
+    update: "Article : modification de « {{slug}} »"
+    delete: "Article : suppression de « {{slug}} »"
+    uploadMedia: "Image : ajout de {{path}}"
+    deleteMedia: "Image : suppression de {{path}}"
+
+# Pour tester l'admin en local : « npm run cms » dans un 2e terminal
+local_backend: true
+
+locale: fr
+site_url: /
+display_url: /
+logo_url: /img/logo-soleil.svg
+
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: content/articles
+    create: true
+    slug: "{{slug}}"
+    preview_path: "actualites/{{slug}}"
+    sortable_fields: ["date", "title", "category"]
+    summary: "{{title}} · {{category}} · {{date | date('DD/MM/YYYY')}}"
+    fields:
+      - { label: "Titre", name: title, widget: string }
+      - { label: "Date de publication", name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ", default: "{{now}}" }
+      - label: "Catégorie"
+        name: category
+        widget: select
+        default: Annonce
+        options: [Annonce, Mise à jour, Événement, Lore, Information]
+      - { label: "Miniature", name: thumbnail, widget: image, required: false, hint: "Image de la carte et du bandeau de l'article (format paysage conseillé)." }
+      - { label: "Résumé", name: excerpt, widget: text, required: false, hint: "1 ou 2 phrases affichées sur la carte. Laissez vide pour reprendre le début de l'article." }
+      - { label: "Publié", name: published, widget: boolean, default: true, hint: "Décochez pour garder l'article en brouillon." }
+      - { label: "Texte de l'article", name: body, widget: markdown }
