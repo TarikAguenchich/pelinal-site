@@ -3,7 +3,7 @@
   <defs>
     <style>
       .cls-1, .cls-2, .cls-3 {
-        fill: #6e1a1f;
+        fill: #fff;
       }
 
       .cls-2 {
@@ -16,7 +16,7 @@
       }
 
       .cls-4, .cls-5 {
-        fill: #e9d7ae;
+        fill: #8e332d;
       }
 
       .cls-3 {
