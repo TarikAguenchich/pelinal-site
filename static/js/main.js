@@ -99,6 +99,203 @@
     render();
   }
 
+  // Accueil : le livre de Pélinal — pages qui se tournent, texte écrit à la plume
+  const book = document.querySelector('[data-book]');
+  if (book) {
+    const spread = book.querySelector('.book-spread');
+    const leftEl = book.querySelector('[data-left]');
+    const rightEl = book.querySelector('[data-right]');
+    const leaf = book.querySelector('.leaf');
+    const leafFront = leaf.querySelector('.leaf-front .page-inner');
+    const leafBack = leaf.querySelector('.leaf-back .page-inner');
+    const quill = book.querySelector('.quill');
+    const prevBtn = book.querySelector('.page-turn.prev');
+    const nextBtn = book.querySelector('.page-turn.next');
+    const marks = [...book.querySelectorAll('.book-marks button')];
+    const chapters = [...book.querySelectorAll('[data-chapter]')].map((c) => ({
+      left: c.querySelector('[data-l]').innerHTML,
+      right: c.querySelector('[data-r]').innerHTML,
+    }));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const narrow = () => matchMedia('(max-width: 760px)').matches;
+    let current = 0;
+    let busy = false;
+    let pending = null;
+    let token = 0;
+    let auto = true;
+    let autoTimer = null;
+    let visible = false;
+    let started = false;
+
+    if (reduced) book.classList.add('static');
+
+    // Découpe le texte en lettres (mots insécables) pour l'écriture lettre à lettre
+    const prepare = (root) => {
+      const p = root.querySelector('.quill-text');
+      if (!p || p.dataset.ready) return p;
+      const words = p.textContent.trim().split(/\s+/);
+      p.innerHTML = words
+        .map((w) => `<span class="w">${[...w].map((ch) => `<span class="c">${ch}</span>`).join('')}</span>`)
+        .join(' ');
+      p.dataset.ready = '1';
+      return p;
+    };
+
+    const placeQuill = (ch) => {
+      const s = spread.getBoundingClientRect();
+      const r = ch.getBoundingClientRect();
+      const q = quill.offsetWidth;
+      const x = r.right - s.left - q * 0.03;
+      const y = r.bottom - s.top - q * 0.97 - r.height * 0.18;
+      const wobble = Math.sin(Date.now() / 70) * 4;
+      quill.style.transform = `translate(${x}px, ${y}px) rotate(${wobble}deg)`;
+    };
+
+    const write = (root) => {
+      const my = ++token;
+      const p = prepare(root);
+      if (!p) return;
+      const chars = [...p.querySelectorAll('.c')];
+      if (reduced) {
+        chars.forEach((c) => c.classList.add('on'));
+        scheduleAuto();
+        return;
+      }
+      chars.forEach((c) => c.classList.remove('on'));
+      quill.classList.add('on');
+      let i = 0;
+      const step = () => {
+        if (my !== token) return;
+        if (i >= chars.length) {
+          quill.classList.remove('on');
+          scheduleAuto();
+          return;
+        }
+        const c = chars[i++];
+        c.classList.add('on');
+        placeQuill(c);
+        const t = c.textContent;
+        const delay = /[.!?]/.test(t) ? 320 : /[,;:]/.test(t) ? 160 : i === 1 ? 260 : 12 + Math.random() * 20;
+        // un espace entre deux mots : petite pause supplémentaire
+        const endOfWord = c === c.parentNode.lastElementChild;
+        setTimeout(step, delay + (endOfWord ? 40 : 0));
+      };
+      step();
+    };
+
+    const finishWriting = () => {
+      token++;
+      quill.classList.remove('on');
+      rightEl.querySelectorAll('.c').forEach((c) => c.classList.add('on'));
+    };
+
+    const updateUi = () => {
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === chapters.length - 1;
+      marks.forEach((m, i) => m.classList.toggle('active', i === current));
+    };
+
+    const scheduleAuto = () => {
+      clearTimeout(autoTimer);
+      if (!auto || current >= chapters.length - 1) return;
+      autoTimer = setTimeout(() => {
+        if (auto && visible) go(current + 1);
+        else scheduleAuto();
+      }, 4500);
+    };
+
+    const afterTurn = () => {
+      if (pending !== null && pending !== current) {
+        const t = pending;
+        pending = null;
+        go(t);
+      } else {
+        pending = null;
+        write(rightEl);
+      }
+    };
+
+    const go = (target) => {
+      if (target < 0 || target >= chapters.length) return;
+      if (busy) {
+        pending = target;
+        return;
+      }
+      if (target === current) return;
+      clearTimeout(autoTimer);
+      finishWriting();
+      busy = true;
+      const from = current;
+      current = target;
+      updateUi();
+      const next = chapters[target];
+
+      if (reduced || narrow()) {
+        book.classList.add('fading');
+        setTimeout(() => {
+          leftEl.innerHTML = next.left;
+          rightEl.innerHTML = next.right;
+          book.classList.remove('fading');
+          busy = false;
+          afterTurn();
+        }, reduced ? 0 : 450);
+        return;
+      }
+
+      const forward = target > from;
+      leaf.className = `leaf ${forward ? 'fwd' : 'bwd'}`;
+      if (forward) {
+        leafFront.innerHTML = rightEl.innerHTML;
+        leafBack.innerHTML = next.left;
+        rightEl.innerHTML = next.right;
+        prepare(rightEl);
+      } else {
+        leafFront.innerHTML = leftEl.innerHTML;
+        leafBack.innerHTML = next.right;
+        leftEl.innerHTML = next.left;
+        prepare(leafBack).querySelectorAll('.c').forEach((c) => c.classList.add('on'));
+      }
+      leaf.getBoundingClientRect();
+      leaf.classList.add('go');
+      const done = () => {
+        leaf.removeEventListener('transitionend', done);
+        if (forward) leftEl.innerHTML = next.left;
+        else rightEl.innerHTML = next.right;
+        leaf.className = 'leaf';
+        busy = false;
+        afterTurn();
+      };
+      leaf.addEventListener('transitionend', done);
+    };
+
+    const user = (fn) => () => {
+      auto = false;
+      clearTimeout(autoTimer);
+      fn();
+    };
+    nextBtn.addEventListener('click', user(() => go(current + 1)));
+    prevBtn.addEventListener('click', user(() => go(current - 1)));
+    marks.forEach((m, i) => m.addEventListener('click', user(() => go(i))));
+    book.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') user(() => go(current + 1))();
+      if (e.key === 'ArrowLeft') user(() => go(current - 1))();
+    });
+
+    // La page est vierge jusqu'à ce que le livre soit visible, puis la plume commence
+    prepare(rightEl);
+    updateUi();
+    new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !started) {
+          started = true;
+          setTimeout(() => write(rightEl), 500);
+        }
+      },
+      { threshold: 0.45 }
+    ).observe(book);
+  }
+
   // Page Jouer : la ligne de quête se remplit au défilement et allume chaque étape
   const quest = document.querySelector('.quest');
   if (quest) {
