@@ -26,6 +26,12 @@
     else {
       body.classList.add('intro-on');
       document.getElementById('skip-intro').addEventListener('click', finish);
+      // Barre d'avancement : un losange par étape, cliquable
+      const dots = journey.querySelector('.dots');
+      const names = ['Départ', 'Le large', 'Le serpent', 'Les ruines', 'La cité', 'Le château', 'Le blason', 'La carte'];
+      dots.innerHTML = names.map((name) => `<button type="button" aria-label="${name}"><svg aria-hidden="true" viewBox="0 0 13 18"><path d="M6.5 1L12 9l-5.5 8L1 9z"/></svg></button>`).join('');
+      const marks = [...dots.children];
+      marks.forEach((button, i) => button.addEventListener('click', () => { target = i; }));
 
       const move = (pixels) => {
         if (finished) return;
@@ -70,6 +76,8 @@
           const shown = clamp(1.65 - Math.abs(t - i) * 4.6); verse.style.opacity = shown; verse.style.visibility = shown > 0.02 ? 'visible' : 'hidden';
           if (i && !calm) verse.style.transform = `translateY(${(1 - shown) * 18}px)`;
         });
+        const current = Math.round(t);
+        marks.forEach((button, i) => (i === current ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current')));
         opening?.render(t, seconds);
       };
       (async () => {
